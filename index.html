@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PENGUINS — Daily Actions</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&family=Righteous&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════
+   ROOT & RESET
+════════════════════════════════════ */
+:root {
+  --bg:        #07040f;
+  --bg2:       #0e0919;
+  --purple:    #8b5cf6;
+  --violet:    #a78bfa;
+  --pink:      #f472b6;
+  --hot-pink:  #ec4899;
+  --cyan:      #06b6d4;
+  --lime:      #84cc16;
+  --yellow:    #fbbf24;
+  --orange:    #f97316;
+  --green:     #22c55e;
+  --emerald:   #10b981;
+  --red:       #ef4444;
+  --white:     #faf5ff;
+  --muted:     rgba(250,245,255,0.45);
+  --card-front:#160e2e;
+  --card-back: #0b1f18;
+  --border:    rgba(139,92,246,0.3);
+  --shadow-lg: 0 30px 80px rgba(0,0,0,0.7);
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+html,body{
+  height:100%;
+  font-family:'Nunito',sans-serif;
+  background:var(--bg);
+  color:var(--white);
+  overflow:hidden;
+  user-select:none;
+  -webkit-user-select:none;
+}
+
+/* ════════════════════════════════════
+   ANIMATED BACKGROUND
+════════════════════════════════════ */
+#bg-canvas{
+  position:fixed;inset:0;z-index:0;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 50% at 15% 10%, rgba(139,92,246,0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 85% 85%, rgba(244,114,182,0.14) 0%, transparent 65%),
+    radial-gradient(ellipse 40% 60% at 50% 50%, rgba(6,182,212,0.05) 0%, transparent 70%),
+    #07040f;
+}
+.star{
+  position:absolute;border-radius:50%;background:#fff;
+  animation:starPulse ease-in-out infinite;
+}
+@keyframes starPulse{
+  0%,100%{opacity:.06;transform:scale(1);}
+  50%{opacity:.7;transform:scale(1.6);}
+}
+/* moving orbs */
+.orb{
+  position:fixed;border-radius:50%;filter:blur(90px);
+  pointer-events:none;z-index:0;animation:orbDrift ease-in-out infinite alternate;
+}
+@keyframes orbDrift{
+  from{transform:translate(0,0);}
+  to{transform:translate(40px,30px);}
+}
+
+/* ════════════════════════════════════
+   SCREENS
+════════════════════════════════════ */
+.screen{
+  position:fixed;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;
+  z-index:10;
+  padding:16px 20px;
+}
+.screen.off{display:none !important;}
+
+/* ════════════════════════════════════
+   WELCOME
+════════════════════════════════════ */
+#welcome{gap:14px;text-align:center;}
+
+.w-penguin{
+  font-size:76px;line-height:1;
+  display:inline-block;
+  animation:penguinRock 2s ease-in-out infinite;
+  filter:drop-shadow(0 0 20px rgba(139,92,246,0.6));
+}
+@keyframes penguinRock{
+  0%,100%{transform:rotate(-6deg) translateY(0);}
+  25%{transform:rotate(6deg) translateY(-8px);}
+  75%{transform:rotate(-3deg) translateY(-4px);}
+}
+
+.w-title{
+  font-family:'Fredoka One',sans-serif;
+  font-size:clamp(3rem,9vw,5.5rem);
+  line-height:.95;
+  letter-spacing:-.5px;
+  background:linear-gradient(140deg,#fbbf24 0%,#f472b6 45%,#a78bfa 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  filter:drop-shadow(0 0 30px rgba(244,114,182,.35));
+}
+.w-sub{
+  font-family:'Righteous',sans-serif;
+  font-size:1rem;color:var(--cyan);
+  letter-spacing:.2em;text-transform:uppercase;
+}
+.w-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg,rgba(139,92,246,.3),rgba(244,114,182,.2));
+  border:1.5px solid rgba(139,92,246,.4);
+  border-radius:100px;padding:5px 18px;
+  font-family:'Nunito',sans-serif;font-weight:800;
+  font-size:.8rem;letter-spacing:.06em;color:var(--violet);
+}
+.w-form{
+  display:flex;flex-direction:column;gap:10px;
+  width:100%;max-width:340px;margin-top:4px;
+}
+.w-label{
+  font-family:'Righteous',sans-serif;
+  font-size:.95rem;color:var(--yellow);
+  letter-spacing:.04em;text-align:left;
+}
+.w-input{
+  width:100%;padding:13px 18px;
+  background:rgba(255,255,255,.06);
+  border:2px solid rgba(139,92,246,.35);
+  border-radius:14px;
+  color:var(--white);
+  font-family:'Nunito',sans-serif;font-size:1rem;font-weight:700;
+  outline:none;transition:border .2s,background .2s;
+}
+.w-input:focus{border-color:var(--violet);background:rgba(139,92,246,.12);}
+.w-input::placeholder{color:var(--muted);font-weight:400;}
+.w-err{color:var(--pink);font-size:.82rem;font-weight:700;display:none;text-align:left;}
+.w-btn{
+  padding:15px;border:none;border-radius:14px;
+  background:linear-gradient(135deg,var(--purple),var(--hot-pink));
+  color:#fff;
+  font-family:'Fredoka One',sans-serif;font-size:1.3rem;letter-spacing:.04em;
+  cursor:pointer;transition:all .2s;
+  box-shadow:0 8px 28px rgba(139,92,246,.5);
+  position:relative;overflow:hidden;
+}
+.w-btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent 30%,rgba(255,255,255,.18));
+}
+.w-btn:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(139,92,246,.65);}
+.w-btn:active{transform:translateY(0) scale(.97);}
+
+/* ════════════════════════════════════
+   HUD
+════════════════════════════════════ */
+#hud{
+  position:fixed;top:0;left:0;right:0;z-index:20;
+  padding:10px 18px;
+  display:none;
+  align-items:center;justify-content:space-between;
+  background:rgba(7,4,15,.88);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(139,92,246,.2);
+}
+#hud::after{
+  content:'';
+  position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(139,92,246,.5),rgba(244,114,182,.5),transparent);
+}
+.hud-name{
+  font-family:'Righteous',sans-serif;
+  font-size:.88rem;color:var(--cyan);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;
+}
+.hud-name span{color:var(--yellow);}
+.hud-mid{display:flex;align-items:center;gap:8px;}
+.prog-track{
+  width:120px;height:9px;border-radius:100px;
+  background:rgba(255,255,255,.08);overflow:hidden;
+}
+#prog-fill{
+  height:100%;border-radius:100px;width:0%;
+  background:linear-gradient(90deg,var(--purple),var(--hot-pink));
+  box-shadow:0 0 10px rgba(244,114,182,.6);
+  transition:width .4s ease;
+}
+.prog-lbl{font-family:'Righteous',sans-serif;font-size:.75rem;color:var(--muted);}
+.hud-right{display:flex;gap:10px;align-items:center;}
+.hud-pill{
+  display:flex;align-items:center;gap:3px;
+  font-family:'Fredoka One',sans-serif;font-size:.95rem;
+}
+.hud-pill .n{font-size:1rem;}
+.hud-pill.g .n{color:var(--green);}
+.hud-pill.r .n{color:var(--red);}
+.round-tag{
+  background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.3);
+  border-radius:100px;padding:2px 10px;
+  font-family:'Righteous',sans-serif;font-size:.75rem;color:var(--yellow);
+}
+
+/* ════════════════════════════════════
+   GAME SCREEN
+════════════════════════════════════ */
+#game{padding-top:64px;gap:14px;}
+
+/* Category chip */
+.cat-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:5px 16px;border-radius:100px;
+  font-family:'Righteous',sans-serif;font-size:.88rem;
+  font-weight:700;border:1.5px solid;
+  animation:popIn .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn{from{transform:scale(.4);opacity:0;}to{transform:scale(1);opacity:1;}}
+
+/* ── CARD CONTAINER ── */
+.card-wrap{
+  width:100%;max-width:500px;
+  position:relative;
+}
+
+/* THE CARD — no 3D trick, just single-face with JS-driven reveal */
+.card{
+  width:100%;min-height:230px;
+  border-radius:26px;
+  position:relative;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:34px 38px;gap:10px;
+  box-shadow:var(--shadow-lg);
+  overflow:hidden;
+  transition:background .35s ease, border-color .35s ease;
+}
+
+/* FRONT STATE */
+.card.state-front{
+  background:linear-gradient(150deg,#1b1040 0%,#251660 100%);
+  border:2px solid rgba(139,92,246,.35);
+}
+/* BACK STATE */
+.card.state-back{
+  background:linear-gradient(150deg,#0a1e14 0%,#112b1d 100%);
+  border:2px solid rgba(34,197,94,.3);
+}
+
+/* Card shine overlay */
+.card::before{
+  content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(135deg,rgba(255,255,255,.04) 0%,transparent 60%);
+}
+
+/* Card top glow bar */
+.card::after{
+  content:'';
+  position:absolute;top:0;left:10%;right:10%;height:2px;
+  border-radius:100px;
+  transition:background .35s;
+}
+.card.state-front::after{
+  background:linear-gradient(90deg,transparent,var(--violet),transparent);
+}
+.card.state-back::after{
+  background:linear-gradient(90deg,transparent,var(--emerald),transparent);
+}
+
+/* Card word number */
+.card-num{
+  position:absolute;top:14px;right:18px;
+  font-family:'Righteous',sans-serif;font-size:.72rem;
+  color:var(--muted);letter-spacing:.06em;
+}
+
+/* Language label */
+.lang-label{
+  font-family:'Righteous',sans-serif;
+  font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;
+  margin-bottom:-4px;
+}
+.state-front .lang-label{color:rgba(167,139,250,.6);}
+.state-back  .lang-label{color:rgba(52,211,153,.6);}
+
+/* THE WORD */
+.card-word{
+  font-family:'Fredoka One',sans-serif;
+  font-size:clamp(2rem,7vw,3.4rem);
+  line-height:1;text-align:center;
+  transition:opacity .18s ease,transform .18s ease;
+  word-break:break-word;
+}
+.state-front .card-word{
+  color:var(--white);
+  text-shadow:0 0 30px rgba(139,92,246,.4);
+}
+.state-back .card-word{
+  color:#6ee7b7;
+  text-shadow:0 0 30px rgba(16,185,129,.4);
+}
+
+/* "Tap to reveal" hint — only on front */
+.tap-hint{
+  position:absolute;bottom:14px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:5px;
+  font-family:'Nunito',sans-serif;font-weight:700;
+  font-size:.72rem;color:var(--muted);
+  white-space:nowrap;
+  transition:opacity .2s;
+}
+.tap-hint .tap-icon{animation:tapBounce 1.4s ease-in-out infinite;}
+@keyframes tapBounce{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-4px);}
+}
+/* Hide hint on back */
+.card.state-back .tap-hint{opacity:0;pointer-events:none;}
+
+/* REVEAL ANIMATION: word swap */
+@keyframes wordOut{
+  0%{opacity:1;transform:scale(1);}
+  100%{opacity:0;transform:scale(.6) rotateX(40deg);}
+}
+@keyframes wordIn{
+  0%{opacity:0;transform:scale(.6) rotateX(-40deg);}
+  100%{opacity:1;transform:scale(1) rotateX(0);}
+}
+.card-word.anim-out{animation:wordOut .18s ease forwards;}
+.card-word.anim-in {animation:wordIn  .22s .18s ease both;}
+
+/* ── BUTTONS ── */
+.btn-row{
+  display:flex;gap:10px;
+  width:100%;max-width:500px;
+}
+.action-btn{
+  flex:1;padding:14px 10px;border:none;border-radius:14px;
+  font-family:'Fredoka One',sans-serif;font-size:1.05rem;letter-spacing:.03em;
+  cursor:pointer;transition:all .18s;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  position:relative;overflow:hidden;
+}
+.action-btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.12),transparent 60%);
+  opacity:0;transition:opacity .15s;
+}
+.action-btn:hover::after{opacity:1;}
+.action-btn:hover{transform:translateY(-2px);}
+.action-btn:active{transform:translateY(1px) scale(.97);}
+
+.btn-reveal{
+  background:linear-gradient(135deg,var(--purple) 0%,var(--hot-pink) 100%);
+  color:#fff;
+  box-shadow:0 6px 22px rgba(139,92,246,.4);
+}
+.btn-know{
+  background:linear-gradient(135deg,#16a34a,var(--green));
+  color:#fff;box-shadow:0 6px 22px rgba(34,197,94,.35);
+}
+.btn-dk{
+  background:linear-gradient(135deg,#b91c1c,var(--red));
+  color:#fff;box-shadow:0 6px 22px rgba(239,68,68,.35);
+}
+
+/* hidden row */
+.btn-row.off{display:none;}
+
+.game-tip{
+  font-family:'Nunito',sans-serif;font-weight:600;
+  font-size:.76rem;color:var(--muted);text-align:center;
+}
+
+/* ════════════════════════════════════
+   ROUND SCREEN
+════════════════════════════════════ */
+#round-screen{gap:16px;text-align:center;}
+
+.rs-icon{
+  font-size:68px;
+  animation:iconBounce .5s cubic-bezier(.34,1.56,.64,1);
+  display:inline-block;
+}
+@keyframes iconBounce{from{transform:scale(0) rotate(-20deg);}to{transform:scale(1) rotate(0);}}
+
+.rs-title{
+  font-family:'Fredoka One',sans-serif;
+  font-size:clamp(1.8rem,6vw,2.8rem);
+  background:linear-gradient(135deg,var(--yellow),var(--orange));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.rs-sub{
+  font-family:'Nunito',sans-serif;font-weight:700;
+  font-size:.95rem;color:var(--muted);max-width:300px;line-height:1.7;
+}
+.rs-stats{display:flex;gap:14px;}
+.rs-box{
+  flex:1;padding:16px 22px;border-radius:18px;text-align:center;
+}
+.rs-box.g{background:rgba(34,197,94,.1);border:2px solid rgba(34,197,94,.25);}
+.rs-box.r{background:rgba(239,68,68,.1);border:2px solid rgba(239,68,68,.25);}
+.rs-box .rs-icon2{font-size:1.4rem;display:block;margin-bottom:2px;}
+.rs-box .rs-num{
+  font-family:'Fredoka One',sans-serif;font-size:2.2rem;display:block;
+}
+.rs-box.g .rs-num{color:var(--green);}
+.rs-box.r .rs-num{color:var(--red);}
+.rs-box .rs-lbl{font-family:'Righteous',sans-serif;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
+.next-btn{
+  padding:14px 44px;border:none;border-radius:14px;
+  background:linear-gradient(135deg,var(--purple),var(--hot-pink));
+  color:#fff;font-family:'Fredoka One',sans-serif;font-size:1.15rem;
+  cursor:pointer;transition:all .2s;
+  box-shadow:0 8px 28px rgba(139,92,246,.45);
+}
+.next-btn:hover{transform:translateY(-3px);box-shadow:0 14px 38px rgba(139,92,246,.6);}
+
+/* ════════════════════════════════════
+   FINISH SCREEN
+════════════════════════════════════ */
+#finish{gap:14px;text-align:center;}
+.fin-trophy{
+  font-size:84px;display:inline-block;
+  animation:trophySpin .6s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes trophySpin{from{transform:scale(0) rotate(-180deg);}to{transform:scale(1) rotate(0);}}
+.fin-title{
+  font-family:'Fredoka One',sans-serif;
+  font-size:clamp(2rem,8vw,4rem);
+  background:linear-gradient(135deg,var(--yellow) 0%,var(--pink) 50%,var(--cyan) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  line-height:1;
+}
+.fin-msg{
+  font-family:'Nunito',sans-serif;font-weight:700;
+  font-size:.95rem;color:var(--muted);max-width:340px;line-height:1.7;
+}
+.fin-stats{
+  display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:420px;
+}
+.fin-box{
+  background:rgba(255,255,255,.05);
+  border:1.5px solid rgba(139,92,246,.25);
+  border-radius:16px;padding:14px 18px;text-align:center;min-width:100px;
+}
+.fin-box .fn{font-family:'Fredoka One',sans-serif;font-size:1.8rem;color:var(--yellow);}
+.fin-box .fl{font-family:'Righteous',sans-serif;font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
+.play-again{
+  padding:14px 42px;border:none;border-radius:14px;
+  background:linear-gradient(135deg,var(--purple),var(--hot-pink));
+  color:#fff;font-family:'Fredoka One',sans-serif;font-size:1.1rem;
+  cursor:pointer;transition:all .2s;
+  box-shadow:0 8px 28px rgba(139,92,246,.45);margin-top:4px;
+}
+.play-again:hover{transform:translateY(-3px);}
+
+/* ════════════════════════════════════
+   CONFETTI
+════════════════════════════════════ */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden;}
+.cp{
+  position:absolute;top:-20px;
+  animation:cpFall linear forwards;
+  border-radius:2px;
+}
+@keyframes cpFall{
+  0%  {opacity:1;transform:translateY(0) rotate(0deg);}
+  100%{opacity:0;transform:translateY(110vh) rotate(600deg);}
+}
+
+/* ════════════════════════════════════
+   FEEDBACK TOAST
+════════════════════════════════════ */
+.toast{
+  position:fixed;top:80px;left:50%;
+  transform:translateX(-50%) scale(0);
+  z-index:60;pointer-events:none;
+  font-family:'Fredoka One',sans-serif;font-size:1.3rem;
+  padding:9px 26px;border-radius:100px;white-space:nowrap;
+  animation:toastAnim .85s cubic-bezier(.34,1.56,.64,1) forwards;
+}
+.toast.good{background:var(--green);color:#fff;box-shadow:0 6px 24px rgba(34,197,94,.55);}
+.toast.bad {background:var(--red);  color:#fff;box-shadow:0 6px 24px rgba(239,68,68,.55);}
+@keyframes toastAnim{
+  0%  {transform:translateX(-50%) scale(0);  opacity:0;}
+  25% {transform:translateX(-50%) scale(1.1);opacity:1;}
+  70% {transform:translateX(-50%) scale(1);  opacity:1;}
+  100%{transform:translateX(-50%) scale(.7); opacity:0;}
+}
+
+/* keyboard shortcut keys display */
+.key-hints{
+  display:flex;gap:10px;justify-content:center;
+  flex-wrap:wrap;
+}
+.key-hint{
+  display:flex;align-items:center;gap:4px;
+  font-family:'Nunito',sans-serif;font-size:.7rem;color:var(--muted);font-weight:700;
+}
+.key{
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
+  border-radius:5px;padding:1px 6px;
+  font-family:'Righteous',sans-serif;font-size:.65rem;color:rgba(255,255,255,.5);
+}
+</style>
+</head>
+<body>
+
+<div id="bg-canvas"></div>
+<div id="confetti"></div>
+
+<!-- ══ WELCOME ══ -->
+<div class="screen" id="welcome">
+  <span class="w-penguin">🐧</span>
+  <div class="w-title">PENGUINS</div>
+  <div class="w-sub">Daily Actions</div>
+  <div class="w-badge">🔹 Basic Verbs &nbsp;·&nbsp; 20 Words &nbsp;·&nbsp; Daily Actions</div>
+
+  <div class="w-form">
+    <div class="w-label">👋 What's your name?</div>
+    <input class="w-input" id="player-name" type="text"
+      placeholder="Type your name..." autocomplete="off" maxlength="30"
+      onkeydown="if(event.key==='Enter')startGame()">
+    <div class="w-err" id="name-err">⚠ Please enter your name!</div>
+    <button class="w-btn" onclick="startGame()">LET'S GO! 🚀</button>
+  </div>
+</div>
+
+<!-- ══ HUD ══ -->
+<div id="hud">
+  <div class="hud-name">🐧 <span id="hud-name">—</span></div>
+  <div class="hud-mid">
+    <div class="prog-track"><div id="prog-fill"></div></div>
+    <div class="prog-lbl" id="prog-lbl">0/240</div>
+  </div>
+  <div class="hud-right">
+    <div class="hud-pill g">✅ <span class="n" id="h-know">0</span></div>
+    <div class="hud-pill r">❌ <span class="n" id="h-dk">0</span></div>
+    <div class="round-tag">Round <span id="h-round">1</span></div>
+  </div>
+</div>
+
+<!-- ══ GAME ══ -->
+<div class="screen off" id="game">
+
+  <div class="cat-chip" id="cat-chip">👨‍👩‍👧 Family</div>
+
+  <div class="card-wrap">
+    <div class="card state-front" id="card">
+      <div class="card-num" id="card-num">1 / 240</div>
+      <div class="lang-label" id="lang-label">English</div>
+      <div class="card-word" id="card-word">mother</div>
+      <div class="tap-hint">
+        <span class="tap-icon">👆</span> Tap card or press Space to reveal
+      </div>
+    </div>
+  </div>
+
+  <!-- Reveal button (shown on front) -->
+  <div class="btn-row" id="row-reveal">
+    <button class="action-btn btn-reveal" onclick="revealAnswer()">
+      🔍 Show Uzbek
+    </button>
+  </div>
+
+  <!-- Know / Don't Know (shown after reveal) -->
+  <div class="btn-row off" id="row-judge">
+    <button class="action-btn btn-dk" onclick="markWord(false)">❌ Don't Know</button>
+    <button class="action-btn btn-know" onclick="markWord(true)">✅ I Know!</button>
+  </div>
+
+  <div class="game-tip" id="game-tip">Look at the word, then reveal the Uzbek! 👀</div>
+
+  <div class="key-hints">
+    <div class="key-hint"><span class="key">Space</span> Reveal</div>
+    <div class="key-hint"><span class="key">→</span><span class="key">K</span> I Know</div>
+    <div class="key-hint"><span class="key">←</span><span class="key">D</span> Don't Know</div>
+  </div>
+</div>
+
+<!-- ══ ROUND SCREEN ══ -->
+<div class="screen off" id="round-screen">
+  <span class="rs-icon" id="rs-icon">🎯</span>
+  <div class="rs-title" id="rs-title">Round 1 Done!</div>
+  <div class="rs-sub" id="rs-sub">Great job! Keep going!</div>
+  <div class="rs-stats">
+    <div class="rs-box g">
+      <span class="rs-icon2">✅</span>
+      <span class="rs-num" id="rs-know">0</span>
+      <span class="rs-lbl">I Know</span>
+    </div>
+    <div class="rs-box r">
+      <span class="rs-icon2">🔁</span>
+      <span class="rs-num" id="rs-dk">0</span>
+      <span class="rs-lbl">Try Again</span>
+    </div>
+  </div>
+  <button class="next-btn" onclick="nextRound()">Next Round ➡️</button>
+</div>
+
+<!-- ══ FINISH ══ -->
+<div class="screen off" id="finish">
+  <span class="fin-trophy">🏆</span>
+  <div class="fin-title">YOU DID IT!</div>
+  <div class="fin-msg" id="fin-msg">You're amazing!</div>
+  <div class="fin-stats">
+    <div class="fin-box"><div class="fn" id="fin-words">20</div><div class="fl">Words</div></div>
+    <div class="fin-box"><div class="fn" id="fin-rounds">1</div><div class="fl">Rounds</div></div>
+    <div class="fin-box"><div class="fn" id="fin-time">0:00</div><div class="fl">Time</div></div>
+    <div class="fin-box"><div class="fn" id="fin-stars">⭐⭐⭐</div><div class="fl">Rating</div></div>
+  </div>
+  <button class="play-again" onclick="restart()">🔄 Play Again</button>
+</div>
+
+<script>
+/* ══════════════════════════════════
+   BACKGROUND STARS
+══════════════════════════════════ */
+(function(){
+  const bg=document.getElementById('bg-canvas');
+  for(let i=0;i<90;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const sz=Math.random()*2+.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-duration:${2+Math.random()*5}s;animation-delay:${Math.random()*5}s;`;
+    bg.appendChild(s);
+  }
+  // orbs
+  [['139,92,246','8%','8%','400px'],['244,114,182','78%','75%','350px'],['6,182,212','45%','50%','300px']]
+    .forEach(([c,t,l,sz])=>{
+      const o=document.createElement('div');
+      o.className='orb';
+      o.style.cssText=`width:${sz};height:${sz};top:${t};left:${l};background:rgba(${c},.07);animation-duration:${7+Math.random()*5}s;`;
+      document.body.appendChild(o);
+    });
+})();
+
+/* ══════════════════════════════════
+   VOCAB DATA
+══════════════════════════════════ */
+const CATS=[
+  {n:'🔹 Daily Actions',c:'#a78bfa',r:[1,20]},
+];
+
+const WORDS=[
+  [1,'wake up',"uyg'onmoq"],
+  [2,'get up','turmoq'],
+  [3,'wash','yuvmoq'],
+  [4,'brush','tozalamoq'],
+  [5,'eat','yemoq'],
+  [6,'drink','ichmoq'],
+  [7,'go','bormoq'],
+  [8,'come','kelmoq'],
+  [9,'walk','yurmoq'],
+  [10,'run','yugurmoq'],
+  [11,'sit',"o'tirmoq"],
+  [12,'stand','turmoq'],
+  [13,'open','ochmoq'],
+  [14,'close','yopmoq'],
+  [15,'start','boshlamoq'],
+  [16,'finish','tugatmoq'],
+  [17,'study',"o'qimoq"],
+  [18,'work','ishlamoq'],
+  [19,'play',"o'ynamoq"],
+  [20,'sleep','uxlamoq'],
+];
+
+function getCat(n){return CATS.find(c=>n>=c.r[0]&&n<=c.r[1])||CATS[0];}
+
+/* ══════════════════════════════════
+   STATE
+══════════════════════════════════ */
+let playerName='';
+let deck=[], idx=0, round=1;
+let knownAll=[], unkAll=[], rKnown=0, rUnk=0;
+let revealed=false, answered=false;
+let t0=null, timerInt=null, elapsed=0;
+
+function fmt(s){return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+/* ══════════════════════════════════
+   START
+══════════════════════════════════ */
+function startGame(){
+  const n=document.getElementById('player-name').value.trim();
+  if(!n){document.getElementById('name-err').style.display='block';return;}
+  playerName=n;
+  document.getElementById('welcome').classList.add('off');
+  document.getElementById('hud').style.display='flex';
+  document.getElementById('game').classList.remove('off');
+  document.getElementById('hud-name').textContent=playerName;
+
+  deck=shuffle(WORDS.map(w=>({num:w[0],eng:w[1],uzb:w[2]})));
+  idx=0;round=1;knownAll=[];unkAll=[];rKnown=0;rUnk=0;
+
+  t0=Date.now();
+  timerInt=setInterval(()=>{elapsed=Math.floor((Date.now()-t0)/1000);},200);
+  renderCard();
+}
+
+/* ══════════════════════════════════
+   RENDER CARD
+   KEY PRINCIPLE: Uzbek text is NEVER
+   placed in the DOM until revealAnswer()
+   is called. The card only ever shows
+   one piece of text at a time.
+══════════════════════════════════ */
+function renderCard(){
+  const item=deck[idx];
+  const cat=getCat(item.num);
+
+  /* -- category chip -- */
+  const chip=document.getElementById('cat-chip');
+  chip.textContent=cat.n;
+  chip.style.background=cat.c+'18';
+  chip.style.color=cat.c;
+  chip.style.borderColor=cat.c+'44';
+  chip.style.animation='none';
+  requestAnimationFrame(()=>{ chip.style.animation='popIn .3s cubic-bezier(.34,1.56,.64,1)'; });
+
+  /* -- card state: FRONT -- */
+  const card=document.getElementById('card');
+  card.className='card state-front';
+
+  /* -- language label -- */
+  document.getElementById('lang-label').textContent='English 🇬🇧';
+
+  /* -- ONLY show the English word -- */
+  const wEl=document.getElementById('card-word');
+  wEl.textContent=item.eng;
+  wEl.className='card-word';
+
+  /* -- card number -- */
+  document.getElementById('card-num').textContent=`${idx+1} / ${deck.length}`;
+
+  /* -- buttons -- */
+  document.getElementById('row-reveal').classList.remove('off');
+  document.getElementById('row-judge').classList.add('off');
+
+  /* -- tip -- */
+  document.getElementById('game-tip').textContent='Look at the word carefully, then reveal! 👀';
+
+  /* -- flags -- */
+  revealed=false;
+  answered=false;
+
+  /* -- HUD -- */
+  const pct=(idx/deck.length)*100;
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-lbl').textContent=`${idx}/${deck.length}`;
+  document.getElementById('h-know').textContent=knownAll.length;
+  document.getElementById('h-dk').textContent=unkAll.length;
+  document.getElementById('h-round').textContent=round;
+
+  /* -- card slide in animation -- */
+  card.style.animation='none';
+  requestAnimationFrame(()=>{
+    card.style.animation='cardSlide .35s cubic-bezier(.34,1.56,.64,1)';
+  });
+}
+
+/* ══════════════════════════════════
+   REVEAL ANSWER
+   The Uzbek word is injected HERE
+   and ONLY here — after the student
+   has already committed to seeing it.
+   No 3D flip = no bleed-through.
+══════════════════════════════════ */
+function revealAnswer(){
+  if(revealed)return;
+  revealed=true;
+
+  const item=deck[idx];
+  const wEl=document.getElementById('card-word');
+  const card=document.getElementById('card');
+
+  /* animate word out */
+  wEl.classList.add('anim-out');
+
+  setTimeout(()=>{
+    /* switch card to BACK state (green theme) */
+    card.className='card state-back';
+
+    /* NOW inject the Uzbek text */
+    document.getElementById('lang-label').textContent="O'zbekcha 🇺🇿";
+    wEl.textContent=item.uzb;
+    wEl.className='card-word anim-in';
+
+    /* show judge buttons */
+    document.getElementById('row-reveal').classList.add('off');
+    document.getElementById('row-judge').classList.remove('off');
+    document.getElementById('game-tip').textContent='Did you know this? Be honest! 🤔';
+  }, 180);
+}
+
+/* ══════════════════════════════════
+   MARK WORD
+══════════════════════════════════ */
+function markWord(known){
+  if(answered||!revealed)return;
+  answered=true;
+
+  const item=deck[idx];
+  if(known){knownAll.push(item);rKnown++;}
+  else{unkAll.push(item);rUnk++;}
+
+  spawnToast(known);
+
+  /* brief pause then next */
+  setTimeout(()=>{
+    idx++;
+    if(idx>=deck.length) endRound();
+    else renderCard();
+  },480);
+}
+
+function spawnToast(good){
+  const goods=['Nice! ✅','You got it! 🌟','Correct! 🎉','Keep it up! 💪','Awesome! 🔥','Legend! ⚡'];
+  const bads=["Keep trying! 💡","You'll get it! 🙌","Almost! 🤔","Practice! 📚","Next time! 🫂"];
+  const t=document.createElement('div');
+  t.className=`toast ${good?'good':'bad'}`;
+  t.textContent=good?goods[Math.floor(Math.random()*goods.length)]:bads[Math.floor(Math.random()*bads.length)];
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),900);
+}
+
+/* ══════════════════════════════════
+   ROUND END
+══════════════════════════════════ */
+function endRound(){
+  document.getElementById('game').classList.add('off');
+  document.getElementById('rs-know').textContent=rKnown;
+  document.getElementById('rs-dk').textContent=rUnk;
+
+  if(unkAll.length===0){showFinish();return;}
+
+  const icons=['🎯','💪','⚡','🌟','🔥','🚀','🎖️'];
+  document.getElementById('rs-icon').textContent=icons[Math.min(round-1,icons.length-1)];
+  document.getElementById('rs-title').textContent=`Round ${round} Done!`;
+
+  const pct=Math.round((knownAll.length/(knownAll.length+unkAll.length))*100);
+  let sub='';
+  if(pct>=80)sub=`Wow! ${pct}% mastered! You're on fire! 🔥`;
+  else if(pct>=50)sub=`${pct}% done! ${unkAll.length} words left. Keep going! 💪`;
+  else sub=`${unkAll.length} words to go — you've got this! 📚`;
+  document.getElementById('rs-sub').textContent=sub;
+
+  document.getElementById('round-screen').classList.remove('off');
+}
+
+function nextRound(){
+  round++;
+  deck=shuffle([...unkAll]);
+  unkAll=[];rKnown=0;rUnk=0;idx=0;
+  document.getElementById('round-screen').classList.add('off');
+  document.getElementById('game').classList.remove('off');
+  renderCard();
+}
+
+/* ══════════════════════════════════
+   FINISH
+══════════════════════════════════ */
+function showFinish(){
+  clearInterval(timerInt);
+  document.getElementById('hud').style.display='none';
+  document.getElementById('round-screen').classList.add('off');
+  document.getElementById('finish').classList.remove('off');
+
+  document.getElementById('fin-words').textContent=WORDS.length;
+  document.getElementById('fin-rounds').textContent=round;
+  document.getElementById('fin-time').textContent=fmt(elapsed);
+
+  const stars=round<=1?'⭐⭐⭐':round<=2?'⭐⭐':round<=4?'⭐':'🎖️';
+  document.getElementById('fin-stars').textContent=stars;
+  document.getElementById('fin-msg').textContent=
+    `Amazing, ${playerName}! All 20 words mastered in ${round} round${round>1?'s':''}! 🎊`;
+
+  launchConfetti();
+}
+
+function launchConfetti(){
+  const wrap=document.getElementById('confetti');
+  wrap.innerHTML='';
+  const cols=['#f472b6','#fbbf24','#22d3ee','#22c55e','#a78bfa','#f97316','#f87171','#60a5fa','#34d399'];
+  for(let i=0;i<100;i++){
+    const p=document.createElement('div');
+    p.className='cp';
+    const sz=Math.random()*10+4;
+    p.style.cssText=`
+      left:${Math.random()*100}vw;
+      width:${sz}px;height:${sz*0.55}px;
+      background:${cols[i%cols.length]};
+      animation-duration:${2+Math.random()*3.5}s;
+      animation-delay:${Math.random()*2}s;
+      border-radius:${Math.random()>.5?'50%':'3px'};
+    `;
+    wrap.appendChild(p);
+  }
+  setTimeout(()=>wrap.innerHTML='',9000);
+}
+
+function restart(){
+  document.getElementById('finish').classList.add('off');
+  document.getElementById('welcome').classList.remove('off');
+  document.getElementById('player-name').value='';
+  elapsed=0;
+}
+
+/* ══════════════════════════════════
+   KEYBOARD
+══════════════════════════════════ */
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('game').classList.contains('off'))return;
+  if(e.key===' '||e.key==='Enter'){
+    e.preventDefault();
+    if(!revealed)revealAnswer();
+  }
+  if(revealed&&!answered){
+    if(e.key==='ArrowRight'||e.key==='k'||e.key==='K')markWord(true);
+    if(e.key==='ArrowLeft' ||e.key==='d'||e.key==='D')markWord(false);
+  }
+});
+
+/* card tap */
+document.getElementById('card').addEventListener('click',()=>{
+  if(!revealed)revealAnswer();
+});
+
+/* CSS for card slide-in */
+const st=document.createElement('style');
+st.textContent=`
+@keyframes cardSlide{
+  from{opacity:0;transform:translateY(28px) scale(.93);}
+  to{opacity:1;transform:translateY(0) scale(1);}
+}`;
+document.head.appendChild(st);
+</script>
+</body>
+</html>
